@@ -1,30 +1,38 @@
-import cv2
-import numpy as np
+from PIL import Image
 
 def zoomIn(imagem):
-    altura, largura = imagem.shape[:2] 
+    # Obter as dimensões da imagem
+    largura, altura = imagem.size
     
-    alturaNova = altura * 2
+    # Criar uma nova imagem em escala de cinza com o dobro das dimensões
     larguraNova = largura * 2
+    alturaNova = altura * 2
+    imagemNova = Image.new('L', (larguraNova, alturaNova))  # 'L' significa imagem em escala de cinza
+
+    # Preencher a nova imagem com os valores duplicados da original
+    for i in range(altura):
+        for j in range(largura):
+            cor = imagem.getpixel((j, i))  # Pega o valor do pixel (intensidade de cinza)
+            imagemNova.putpixel((2 * j, 2 * i), cor)
+            imagemNova.putpixel((2 * j + 1, 2 * i), cor)
+            imagemNova.putpixel((2 * j, 2 * i + 1), cor)
+            imagemNova.putpixel((2 * j + 1, 2 * i + 1), cor)
     
-    matrizNova = np.zeros((alturaNova, larguraNova, imagem.shape[2]), dtype=imagem.dtype)
-    
-    matrizNova[::2, ::2] = imagem
-    
-    matrizNova[1::2, ::2] = imagem  
-    matrizNova[::2, 1::2] = imagem  
-    matrizNova[1::2, 1::2] = imagem 
-    
-    return matrizNova
+    return imagemNova
 
 def main():
-    img = cv2.imread("./resenha.jpeg")
-    if img is None:
-        print("Erro ao carregar a imagem")
-        return
-    
-    imgAmpliada = zoomIn(img)
-    cv2.imwrite("./ampliada.jpeg", imgAmpliada)
+    try:
+        # Carregar a imagem em escala de cinza
+        img = Image.open("./resenha.jpeg").convert('L')  # Converte para escala de cinza
+        
+        # Aplicar o zoom
+        imgAmpliada = zoomIn(img)
+        
+        # Salvar a imagem ampliada
+        imgAmpliada.save("./ampliada_cinza.jpeg")
+        print("Imagem ampliada em escala de cinza salva com sucesso!")
+    except Exception as e:
+        print(f"Erro ao carregar ou processar a imagem: {e}")
 
 if __name__ == "__main__":
     main()
